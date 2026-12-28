@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXORA COIN</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-0: #050913;
+      --bg-1: #0c1629;
+      --surface: rgba(16, 30, 56, 0.82);
+      --surface-2: rgba(8, 16, 32, 0.92);
+      --border: rgba(240, 196, 87, 0.20);
+      --border-strong: rgba(240, 196, 87, 0.48);
+      --gold: #f0c457;
+      --gold-2: #b87e1e;
+      --text: #f5f7fc;
+      --muted: #98abc9;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --lock: #64748b;
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 420px at 50% -10%, rgba(240, 196, 87, 0.18), transparent 65%),
+        radial-gradient(500px 320px at 15% 25%, rgba(56, 189, 248, 0.09), transparent 70%),
+        linear-gradient(180deg, var(--bg-1), var(--bg-0) 58%);
+      padding: 14px 14px 98px;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 16px; margin-bottom: 14px;
+      background: rgba(8, 16, 31, 0.82); backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center;
+      font-weight: 900; color: #121620;
+      background: linear-gradient(135deg, #ffe294, var(--gold), var(--gold-2));
+    }
+    .brand-name { font-weight: 800; font-size: 14px; }
+    .brand-sub { font-size: 10px; color: var(--gold); }
+    .controls { display: flex; gap: 8px; align-items: center; }
+    .lang-select {
+      background: rgba(240, 196, 87, 0.14); color: var(--gold);
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 6px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+      max-width: 116px;
+    }
+    .lang-select option {
+      background: #091326; color: #f5f7fc;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      border: 1px solid transparent;
+    }
+    .b-gold { color: var(--gold); background: rgba(240,196,87,.12); border-color: var(--border); }
+    .b-ok { color: var(--ok); background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.35); }
+    .b-warn { color: var(--warn); background: rgba(251,191,36,.12); border-color: rgba(251,191,36,.35); }
+    .b-lock { color: #cbd5e1; background: rgba(100,116,139,.18); border-color: rgba(100,116,139,.35); }
+
+    /* Hero Balance */
+    .hero {
+      position: relative; overflow: hidden; border-radius: var(--radius); padding: 18px;
+      background: linear-gradient(155deg, rgba(24, 44, 82, 0.90), rgba(8, 16, 32, 0.96));
+      border: 1px solid var(--border-strong); margin-bottom: 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    }
+    .hero-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .bal-num { font-size: 34px; font-weight: 900; margin-top: 10px; font-variant-numeric: tabular-nums; }
+    .bal-num span { color: var(--gold); font-size: 14px; font-weight: 800; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .mini {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px;
+    }
+    .mini small { color: var(--muted); font-size: 11px; display: block; }
+    .mini b { font-size: 15px; margin-top: 4px; display: block; font-variant-numeric: tabular-nums; }
+
+    /* Cards & Actions */
+    .card {
+      background: var(--surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 14px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .card-title { font-weight: 800; font-size: 15px; }
+    .desc { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 0 0 12px; }
+
+    .actions-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 10px; }
+    .btn {
+      width: 100%; border: 0; border-radius: 14px; padding: 13px 14px;
+      font-weight: 800; font-size: 13px; cursor: pointer; color: #111622;
+      background: linear-gradient(135deg, #ffe294, var(--gold), var(--gold-2));
+      box-shadow: 0 10px 22px rgba(240, 196, 87, 0.22);
+    }
+    .btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+    .btn.mint-btn {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #f8fafc; box-shadow: 0 10px 22px rgba(2, 132, 199, 0.25);
+    }
+    .btn.ghost {
+      background: rgba(255,255,255,.06); color: var(--text);
+      border: 1px solid var(--border); box-shadow: none;
+    }
+
+    /* Ring */
+    .ring-box { display: flex; align-items: center; gap: 14px; margin: 10px 0 12px; }
+    .ring { width: 72px; height: 72px; transform: rotate(-90deg); flex-shrink: 0; }
+    .ring circle { fill: none; stroke-width: 7; }
+    .ring .track { stroke: rgba(255,255,255,.09); }
+    .ring .prog { stroke: var(--gold); stroke-linecap: round; stroke-dasharray: 195; stroke-dashoffset: 195; transition: stroke-dashoffset .4s ease; }
+
+    /* Levels & Ranking */
+    .bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; margin: 10px 0 14px; }
+    .bar > i { display: block; height: 100%; width: 5%; background: linear-gradient(90deg, var(--gold-2), var(--gold)); }
+    .rank-list { display: grid; gap: 8px; }
+    .rank-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; border-radius: 14px; background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .rank-item.current { border-color: var(--gold); background: rgba(240,196,87,.11); }
+
+    /* Tasks */
+    .task {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px; border-radius: 14px; background: var(--surface-2);
+      border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .task strong { display: block; font-size: 13px; }
+    .task small { color: var(--muted); font-size: 11px; }
+    .task-btn {
+      padding: 8px 12px; border-radius: 10px; border: 0; font-weight: 800;
+      font-size: 11px; cursor: pointer; background: var(--gold); color: #111622; flex-shrink: 0;
+    }
+    .task-btn.done { background: rgba(52,211,153,.18); color: var(--ok); cursor: default; }
+
+    /* Pages & Dock */
+    .page { display: none; }
+    .page.active { display: block; }
+    .dock {
+      position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px;
+      border-radius: 20px; background: rgba(8, 15, 29, 0.9); backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+    }
+    .dock button {
+      border: 0; background: transparent; color: var(--muted); border-radius: 14px;
+      padding: 8px 2px; cursor: pointer; font-size: 10px; font-weight: 800;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .dock button.active { color: #111622; background: linear-gradient(135deg, #ffe294, var(--gold)); }
+
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-10px);
+      background: rgba(12, 24, 46, 0.96); border: 1px solid var(--gold);
+      color: var(--text); padding: 9px 16px; border-radius: 999px; font-size: 12px;
+      font-weight: 800; opacity: 0; pointer-events: none; transition: .22s ease; z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div>
+        <div class="brand-name">NEXORA COIN</div>
+        <div class="brand-sub" id="rankSubtitle">التصنيف: Starter</div>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="badge b-gold" id="accountStatus" data-i="active">نشط</span>
+      <select class="lang-select" id="langSelect" aria-label="Language" onchange="setLang(this.value)">
+        <option value="ar">العربية (AR)</option>
+        <option value="en">English (EN)</option>
+        <option value="es">Español (ES)</option>
+        <option value="fr">Français (FR)</option>
+        <option value="de">Deutsch (DE)</option>
+        <option value="ru">Русский (RU)</option>
+        <option value="zh">中文 (ZH)</option>
+        <option value="ja">日本語 (JA)</option>
+        <option value="ko">한국어 (KO)</option>
+        <option value="hi">हिन्दी (HI)</option>
+        <option value="tr">Türkçe (TR)</option>
+        <option value="pt">Português (PT)</option>
+        <option value="it">Italiano (IT)</option>
+        <option value="fa">فارسی (FA)</option>
+        <option value="ur">اردو (UR)</option>
+        <option value="id">Bahasa Indonesia (ID)</option>
+        <option value="vi">Tiếng Việt (VI)</option>
+        <option value="th">ไทย (TH)</option>
+        <option value="nl">Nederlands (NL)</option>
+        <option value="pl">Polski (PL)</option>
+        <option value="uk">Українська (UK)</option>
+        <option value="bn">বাংলা (BN)</option>
+      </select>
+    </div>
+  </header>
+
+  <!-- Balance + Quick Mining & Mint -->
+  <section class="hero">
+    <div class="hero-row">
+      <span style="color:var(--muted);font-size:12px" data-i="balanceLbl">الرصيد الحالي</span>
+      <span class="badge b-warn" id="sessionStatus">جاهز للتعدين</span>
+    </div>
+    <div class="bal-num"><span id="balance">0.0000</span> <span>NEXORA</span></div>
+    <div class="grid-2">
+      <div class="mini"><small data-i="lifetimeLbl">إجمالي المكتسب</small><b id="lifetime">0.0000</b></div>
+      <div class="mini"><small data-i="timerLbl">الوقت المتبقي</small><b id="timer">04:00:00</b></div>
+    </div>
+    <div class="actions-row">
+      <button class="btn" id="mineBtn" onclick="startMining()">زر التعدين (4 ساعات)</button>
+      <button class="btn mint-btn" id="mintQuickBtn" onclick="openMint()" data-i="mintQuick">زر Mint</button>
+    </div>
+  </section>
+
+  <!-- Mining Tab -->
+  <main id="p-mining" class="page active">
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title">⛏ <span data-i="miningTitle">جلسة التعدين</span></div>
+        <span class="badge b-gold">4H CYCLE</span>
+      </div>
+      <p class="desc" data-i="miningDesc">فعّل جلسة تعدين كل 4 ساعات لرفع رصيدك وترقية مستواك.</p>
+      <div class="ring-box">
+        <svg class="ring" viewBox="0 0 80 80">
+          <circle class="track" cx="40" cy="40" r="31" />
+          <circle class="prog" id="ringProg" cx="40" cy="40" r="31" />
+        </svg>
+        <div>
+          <div style="font-size:20px;font-weight:900" id="pct">0%</div>
+          <small style="color:var(--muted)" id="miningStateText">حالة الجلسة: في الانتظار</small>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Mint Tab -->
+  <main id="p-mint" class="page">
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title">🪙 Mint — NEXORA</div>
+        <span class="badge b-lock" id="mintBadge" data-i="mintNotLive">غير مفعل (Preview)</span>
+      </div>
+      <p class="desc" data-i="mintDesc">صفحة الإصدار مخصصة للعقد الرسمي على TON Mainnet. لن يتم سك أي عملات قبل نشر التدقيق.</p>
+      <div class="grid-2" style="margin-bottom:12px">
+        <div class="mini"><small data-i="networkLbl">Network</small><b>TON Mainnet</b></div>
+        <div class="mini"><small data-i="supplyLbl">Planned Supply</small><b>1,000,000,000</b></div>
+      </div>
+      <button class="btn mint-btn" onclick="requestMintPreview()" data-i="mintAction">فحص جاهزية Mint</button>
+    </div>
+  </main>
+
+  <!-- Friends Tab -->
+  <main id="p-friends" class="page">
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title">👥 <span data-i="friendsTitle">الإحالات</span></div>
+        <span class="badge b-ok" data-i="available">متاح</span>
+      </div>
+      <p class="desc" data-i="friendsDesc">شارك رابط الإحالة الخاص بك لزيادة التصنيف والمكافآت.</p>
+      <div class="mini" id="refLink" style="word-break:break-all;margin-bottom:10px">https://t.me/your_bot?start=ref_demo</div>
+      <div class="grid-2" style="margin-bottom:10px">
+        <div class="mini"><small data-i="refCountLbl">الأعضاء المضافون</small><b id="refCount">0</b></div>
+        <div class="mini"><small data-i="refRewardsLbl">مكافآت الإحالة</small><b id="refRewards">0.0000</b></div>
+      </div>
+      <div class="actions-row" style="grid-template-columns:1fr 1fr">
+        <button class="btn ghost" onclick="copyRef()" data-i="copyBtn">نسخ رابط الإحالة</button>
+        <button class="btn" onclick="simulateReferral()" data-i="addRefBtn">تسجيل عضو جديد (+10)</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Levels & Ranking Tab -->
+  <main id="p-levels" class="page">
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title">🏆 <span data-i="levelsTitle">المستويات والتصنيف</span></div>
+        <span class="badge b-gold" id="lvlBadge">Level 1</span>
+      </div>
+      <div class="bar"><i id="lvlBar"></i></div>
+      <div class="rank-list" id="rankList"></div>
+    </div>
+  </main>
+
+  <!-- Tasks Tab -->
+  <main id="p-tasks" class="page">
+    <div class="card">
+      <div class="card-top">
+        <div class="card-title">🎯 <span data-i="tasksTitle">المهام اليومية</span></div>
+        <span class="badge b-gold" id="streakBadge">0 / 30</span>
+      </div>
+      <div class="task">
+        <div>
+          <strong data-i="tDaily">تسجيل الدخول اليومي (+2)</strong>
+          <small data-i="tDailySub">دورة 30 يومًا = مكافأة إضافية +10</small>
+        </div>
+        <button class="task-btn" id="dailyBtn" onclick="claimDaily()" data-i="claim">استلام</button>
+      </div>
+      <div class="task">
+        <div>
+          <strong data-i="tChannel">الاشتراك في قناة NEXORA COIN الرسمية (+5)</strong>
+          <small id="channelStatusText">الحالة: بانتظار فتح القناة والتحقق</small>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0">
+          <button class="task-btn" style="background:rgba(255,255,255,.12);color:#f5f7fc" onclick="openOfficialChannel()" data-i="openChannel">فتح القناة</button>
+          <button class="task-btn" id="taskJoinBtn" onclick="verifyChannelTask(5)" data-i="verify">تحقق</button>
+        </div>
+      </div>
+      <div class="task">
+        <div>
+          <strong data-i="tShare">مشاركة التطبيق مع صديق (+10)</strong>
+          <small data-i="tShareSub">حالة التحقق: جاهز</small>
+        </div>
+        <button class="task-btn" id="taskShareBtn" onclick="completeTask('share', 10)" data-i="doTask">تنفيذ</button>
+      </div>
+    </div>
+  </main>
+
+  <nav class="dock">
+    <button class="active" onclick="go('mining', this)">⛏<span data-i="navMining">Mining</span></button>
+    <button onclick="go('mint', this)">🪙<span data-i="navMint">Mint</span></button>
+    <button onclick="go('friends', this)">👥<span data-i="navFriends">Friends</span></button>
+    <button onclick="go('levels', this)">🏆<span data-i="navLevels">Levels</span></button>
+    <button onclick="go('tasks', this)">🎯<span data-i="navTasks">Tasks</span></button>
+  </nav>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) { tg.ready(); tg.expand(); }
+
+    const DURATION = 4 * 3600;
+    const CIRC = 2 * Math.PI * 31;
+    const OFFICIAL_CHANNEL_URL = 'https://t.me/NexoraCoinOfficial';
+    const RANKS = [
+      { name: 'Starter', min: 0, tier: 'Rank E' },
+      { name: 'Explorer', min: 100, tier: 'Rank D' },
+      { name: 'Builder', min: 500, tier: 'Rank C' },
+      { name: 'Pro', min: 2000, tier: 'Rank B' },
+      { name: 'Legend', min: 10000, tier: 'Rank A' }
+    ];
+
+    let lang = 'ar';
+    let state = {
+      balance: 0, lifetime: 0, endAt: 0, streak: 0,
+      lastDailyDate: null, tasks: {}, referrals: [], referralRewards: 0, lang: null
+    };
+
+    function load() {
+      try {
+        const raw = localStorage.getItem('nexora_v2');
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (_) {}
+      const tgLang = tg?.initDataUnsafe?.user?.language_code;
+      const navLang = (navigator.language || 'en').toLowerCase();
+      const detected = (state.lang || tgLang || navLang || 'en').split('-')[0];
+      const sel = document.getElementById('langSelect');
+      lang = (sel && Array.from(sel.options).some(o => o.value === detected)) ? detected : 'en';
+      applyLang();
+    }
+    function save() { localStorage.setItem('nexora_v2', JSON.stringify(state)); }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      tg?.HapticFeedback?.impactOccurred('light');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function go(id, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('p-' + id).classList.add('active');
+      document.querySelectorAll('.dock button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function openMint() {
+      const btn = document.querySelectorAll('.dock button')[1];
+      go('mint', btn);
+    }
+
+    function requestMintPreview() {
+      toast(t('mintToast'));
+    }
+
+    function startMining() {
+      const now = Math.floor(Date.now() / 1000);
+      if (state.endAt > now) return;
+      state.endAt = now + DURATION;
+      state.balance += 15;
+      state.lifetime += 15;
+      save(); render();
+      toast(t('mineToast'));
+    }
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function claimDaily() {
+      const today = getTodayKey();
+      if (state.lastDailyDate === today) {
+        toast(t('dailyAlreadyClaimed'));
+        return;
+      }
+      if (state.streak >= 30) {
+        state.streak = 0;
+      }
+      state.streak += 1;
+      state.lastDailyDate = today;
+      const bonus = state.streak === 30 ? 12 : 2;
+      state.balance += bonus;
+      state.lifetime += bonus;
+      save(); render();
+      toast(`${t('claimToast')} +${bonus}`);
+    }
+
+    function openOfficialChannel() {
+      state.tasks.channelOpened = true;
+      save();
+      render();
+      if (tg?.openLink) {
+        tg.openLink(OFFICIAL_CHANNEL_URL);
+      } else {
+        window.open(OFFICIAL_CHANNEL_URL, '_blank', 'noopener,noreferrer');
+      }
+      toast(t('chOpenToast'));
+    }
+
+    function verifyChannelTask(reward) {
+      if (state.tasks.join) {
+        toast(t('chAlreadyDone'));
+        return;
+      }
+      if (!state.tasks.channelOpened) {
+        toast(t('chNeedToast'));
+        return;
+      }
+      state.tasks.join = true;
+      state.balance += reward;
+      state.lifetime += reward;
+      save();
+      render();
+      toast(`${t('verifiedToast')} +${reward}`);
+    }
+
+    function completeTask(key, reward) {
+      if (state.tasks[key]) return;
+      state.tasks[key] = true;
+      state.balance += reward;
+      state.lifetime += reward;
+      save(); render();
+      toast(`${t('taskToast')} (+${reward})`);
+    }
+
+    function claimReferralOnce(referralId, reward = 10) {
+      if (!referralId) return false;
+      if (!Array.isArray(state.referrals)) state.referrals = [];
+      if (state.referrals.includes(referralId)) {
+        toast(t('refDuplicate'));
+        return false;
+      }
+      state.referrals.push(referralId);
+      state.referralRewards = (state.referralRewards || 0) + reward;
+      state.balance += reward;
+      state.lifetime += reward;
+      save(); render();
+      toast(`${t('refRewardToast')} +${reward}`);
+      return true;
+    }
+
+    function simulateReferral() {
+      const startParam = tg?.initDataUnsafe?.start_param;
+      const refId = startParam || prompt(t('refPrompt'));
+      if (!refId) return;
+      claimReferralOnce(String(refId).trim(), 10);
+    }
+
+    function copyRef() {
+      navigator.clipboard?.writeText(document.getElementById('refLink').textContent);
+      toast(t('copied'));
+    }
+
+    const RTL_LANGS = new Set(['ar', 'fa', 'ur']);
+    const I18N = {
+      ar: {
+        active: 'نشط', rankPrefix: 'التصنيف', balanceLbl: 'الرصيد الحالي', lifetimeLbl: 'إجمالي المكتسب',
+        timerLbl: 'الوقت المتبقي', readyMine: 'جاهز للتعدين', miningActive: 'جاري التعدين',
+        mineBtn: 'زر التعدين (4 ساعات)', mineCountdown: 'متبقي', mintQuick: 'زر Mint',
+        miningTitle: 'جلسة التعدين', miningDesc: 'فعّل جلسة تعدين كل 4 ساعات لرفع رصيدك وترقية مستواك.',
+        stateWaiting: 'حالة الجلسة: في الانتظار', stateActive: 'حالة الجلسة: نشطة', stateReady: 'حالة الجلسة: جاهزة',
+        mintNotLive: 'غير مفعل (Preview)', mintDesc: 'صفحة الإصدار مخصصة للعقد الرسمي على TON Mainnet. لن يتم سك أي عملات قبل نشر التدقيق.',
+        networkLbl: 'الشبكة', supplyLbl: 'المعروض المخطط', mintAction: 'فحص جاهزية Mint',
+        mintToast: 'حالة Mint: غير مفعل حتى نشر العقد', available: 'متاح',
+        friendsTitle: 'الإحالات', friendsDesc: 'شارك رابط الإحالة الخاص بك لزيادة التصنيف والمكافآت.',
+        copyBtn: 'نسخ رابط الإحالة', copied: 'تم نسخ الرابط', levelsTitle: 'المستويات والتصنيف',
+        tasksTitle: 'المهام اليومية', tDaily: 'تسجيل الدخول اليومي (+2)', tDailySub: 'دورة 30 يومًا = مكافأة إضافية +10',
+        tChannel: 'الاشتراك في قناة NEXORA COIN الرسمية (+5)', openChannel: 'فتح القناة', verify: 'تحقق',
+        verifyNow: 'تحقق الآن', chWait: 'الحالة: بانتظار فتح القناة والتحقق', chReady: 'الحالة: جاهز للتحقق', chDone: 'الحالة: تم التحقق والانضمام',
+        tShare: 'مشاركة التطبيق مع صديق (+10)', tShareSub: 'حالة التحقق: جاهز', claim: 'استلام', doTask: 'تنفيذ', done: 'مكتمل',
+        navMining: 'التعدين', navMint: 'Mint', navFriends: 'الأصدقاء', navLevels: 'المستويات', navTasks: 'المهام',
+        mineToast: 'تم بدء التعدين (+15)', claimToast: 'تمت إضافة', dailyAlreadyClaimed: 'تم استلام تسجيل الدخول اليومي لليوم بالفعل', claimedToday: 'تم اليوم', chOpenToast: 'تم فتح القناة، اضغط تحقق بعد الاشتراك',
+        chNeedToast: 'افتح القناة أولًا ثم اضغط تحقق', chAlreadyDone: 'مكافأة القناة تُمنح لمرة واحدة فقط', verifiedToast: 'تم التحقق وإضافة', taskToast: 'اكتملت المهمة', refCountLbl: 'الأعضاء المضافون', refRewardsLbl: 'مكافآت الإحالة', addRefBtn: 'تسجيل عضو جديد (+10)', refPrompt: 'أدخل معرف العضو الجديد (مرة واحدة لكل عضو):', refDuplicate: 'تم احتساب مكافأة هذا العضو مسبقًا', refRewardToast: 'تمت إضافة مكافأة الإحالة'
+      },
+      en: {
+        active: 'Active', rankPrefix: 'Rank', balanceLbl: 'Your balance', lifetimeLbl: 'Lifetime earned',
+        timerLbl: 'Time remaining', readyMine: 'Ready to Mine', miningActive: 'Mining Active',
+        mineBtn: 'Start Mining (4H)', mineCountdown: 'Remaining', mintQuick: 'Mint Button',
+        miningTitle: 'Mining Session', miningDesc: 'Activate a mining session every 4 hours to grow balance and rank.',
+        stateWaiting: 'Status: Waiting', stateActive: 'Status: Active', stateReady: 'Status: Ready',
+        mintNotLive: 'Not live (Preview)', mintDesc: 'Reserved for the official TON Mainnet contract. No tokens are minted before audit.',
+        networkLbl: 'Network', supplyLbl: 'Planned Supply', mintAction: 'Check Mint Readiness',
+        mintToast: 'Mint status: Not live until contract audit', available: 'Available',
+        friendsTitle: 'Invite Friends', friendsDesc: 'Share your referral link to boost rank and rewards.',
+        copyBtn: 'Copy referral link', copied: 'Link copied', levelsTitle: 'Levels & Ranking',
+        tasksTitle: 'Tasks & Rewards', tDaily: 'Daily check-in (+2)', tDailySub: '30-day cycle = +10 bonus',
+        tChannel: 'Join official NEXORA COIN channel (+5)', openChannel: 'Open Channel', verify: 'Verify',
+        verifyNow: 'Verify now', chWait: 'Status: Open channel then verify', chReady: 'Status: Ready to verify', chDone: 'Status: Verified',
+        tShare: 'Share app with a friend (+10)', tShareSub: 'Status: Ready', claim: 'Claim', doTask: 'Start', done: 'Done',
+        navMining: 'Mining', navMint: 'Mint', navFriends: 'Friends', navLevels: 'Levels', navTasks: 'Tasks',
+        mineToast: 'Mining started (+15)', claimToast: 'Added', dailyAlreadyClaimed: 'Daily check-in already claimed today', claimedToday: 'Claimed', chOpenToast: 'Channel opened, tap Verify after joining',
+        chNeedToast: 'Open the channel first, then verify', chAlreadyDone: 'Channel reward is one-time only', verifiedToast: 'Verified & added', taskToast: 'Task completed', refCountLbl: 'Invited members', refRewardsLbl: 'Referral rewards', addRefBtn: 'Register member (+10)', refPrompt: 'Enter new member ID (once per member):', refDuplicate: 'Referral reward already claimed for this member', refRewardToast: 'Referral bonus added'
+      },
+      es: { active: 'Activo', rankPrefix: 'Rango', balanceLbl: 'Tu saldo', lifetimeLbl: 'Ganado total', timerLbl: 'Tiempo restante', readyMine: 'Listo para minar', miningActive: 'Minando', mineBtn: 'Minar (4H)', navMining: 'Minería', navFriends: 'Amigos', navLevels: 'Niveles', navTasks: 'Tareas', claim: 'Reclamar', done: 'Hecho', copied: 'Enlace copiado' },
+      fr: { active: 'Actif', rankPrefix: 'Rang', balanceLbl: 'Votre solde', lifetimeLbl: 'Total gagné', timerLbl: 'Temps restant', readyMine: 'Prêt à miner', miningActive: 'Minage actif', mineBtn: 'Miner (4H)', navMining: 'Minage', navFriends: 'Amis', navLevels: 'Niveaux', navTasks: 'Tâches', claim: 'Réclamer', done: 'Terminé', copied: 'Lien copié' },
+      de: { active: 'Aktiv', rankPrefix: 'Rang', balanceLbl: 'Guthaben', lifetimeLbl: 'Gesamt verdient', timerLbl: 'Verbleibend', readyMine: 'Bereit', miningActive: 'Aktiv', mineBtn: 'Mining (4H)', navMining: 'Mining', navFriends: 'Freunde', navLevels: 'Level', navTasks: 'Aufgaben', claim: 'Abholen', done: 'Erledigt', copied: 'Link kopiert' },
+      ru: { active: 'Активен', rankPrefix: 'Ранг', balanceLbl: 'Ваш баланс', lifetimeLbl: 'Всего заработано', timerLbl: 'Осталось', readyMine: 'Готово', miningActive: 'Майнинг идёт', mineBtn: 'Майнинг (4ч)', navMining: 'Майнинг', navFriends: 'Друзья', navLevels: 'Уровни', navTasks: 'Задачи', claim: 'Забрать', done: 'Готово', copied: 'Ссылка скопирована' },
+      zh: { active: '已激活', rankPrefix: '等级', balanceLbl: '当前余额', lifetimeLbl: '累计收益', timerLbl: '剩余时间', readyMine: '可挖矿', miningActive: '挖矿中', mineBtn: '开始挖矿 (4小时)', navMining: '挖矿', navFriends: '好友', navLevels: '等级', navTasks: '任务', claim: '领取', done: '已完成', copied: '链接已复制' },
+      ja: { active: '有効', rankPrefix: 'ランク', balanceLbl: '残高', lifetimeLbl: '累計獲得', timerLbl: '残り時間', readyMine: '採掘可能', miningActive: '採掘中', mineBtn: '採掘開始 (4時間)', navMining: '採掘', navFriends: '友達', navLevels: 'レベル', navTasks: 'タスク', claim: '受取', done: '完了', copied: 'コピーしました' },
+      ko: { active: '활성', rankPrefix: '등급', balanceLbl: '잔액', lifetimeLbl: '누적 획득', timerLbl: '남은 시간', readyMine: '채굴 가능', miningActive: '채굴 중', mineBtn: '채굴 시작 (4시간)', navMining: '채굴', navFriends: '친구', navLevels: '레벨', navTasks: '미션', claim: '받기', done: '완료', copied: '복사됨' },
+      hi: { active: 'सक्रिय', rankPrefix: 'रैंक', balanceLbl: 'आपका बैलेंस', lifetimeLbl: 'कुल अर्जित', timerLbl: 'शेष समय', readyMine: 'तैयार', miningActive: 'माइनिंग जारी', mineBtn: 'माइनिंग (4 घंटे)', navMining: 'माइनिंग', navFriends: 'मित्र', navLevels: 'स्तर', navTasks: 'कार्य', claim: 'दावा करें', done: 'पूर्ण', copied: 'लिंक कॉपी हुआ' },
+      tr: { active: 'Aktif', rankPrefix: 'Sıralama', balanceLbl: 'Bakiyeniz', lifetimeLbl: 'Toplam kazanç', timerLbl: 'Kalan süre', readyMine: 'Hazır', miningActive: 'Madencilik aktif', mineBtn: 'Başlat (4S)', navMining: 'Madencilik', navFriends: 'Arkadaşlar', navLevels: 'Seviyeler', navTasks: 'Görevler', claim: 'Al', done: 'Tamam', copied: 'Kopyalandı' },
+      pt: { active: 'Ativo', rankPrefix: 'Rank', balanceLbl: 'Seu saldo', lifetimeLbl: 'Total ganho', timerLbl: 'Tempo restante', readyMine: 'Pronto', miningActive: 'Minerando', mineBtn: 'Minerar (4h)', navMining: 'Mineração', navFriends: 'Amigos', navLevels: 'Níveis', navTasks: 'Tarefas', claim: 'Resgatar', done: 'Concluído', copied: 'Link copiado' },
+      it: { active: 'Attivo', rankPrefix: 'Grado', balanceLbl: 'Saldo', lifetimeLbl: 'Totale guadagnato', timerLbl: 'Tempo rimasto', readyMine: 'Pronto', miningActive: 'Attivo', mineBtn: 'Avvia (4h)', navMining: 'Mining', navFriends: 'Amici', navLevels: 'Livelli', navTasks: 'Attività', claim: 'Riscatta', done: 'Fatto', copied: 'Link copiato' },
+      fa: { active: 'فعال', rankPrefix: 'رتبه', balanceLbl: 'موجودی شما', lifetimeLbl: 'کل کسب‌شده', timerLbl: 'زمان باقی‌مانده', readyMine: 'آماده', miningActive: 'در حال استخراج', mineBtn: 'استخراج (۴ ساعت)', navMining: 'استخراج', navFriends: 'دوستان', navLevels: 'سطوح', navTasks: 'ماموریت‌ها', claim: 'دریافت', done: 'انجام شد', copied: 'لینک کپی شد' },
+      ur: { active: 'فعال', rankPrefix: 'درجہ', balanceLbl: 'آپ کا بیلنس', lifetimeLbl: 'کل کمائی', timerLbl: 'باقی وقت', readyMine: 'تیار', miningActive: 'مائننگ جاری', mineBtn: 'شروع کریں (4 گھنٹے)', navMining: 'مائننگ', navFriends: 'دوست', navLevels: 'لیولز', navTasks: 'ٹاسکس', claim: 'حاصل کریں', done: 'مکمل', copied: 'لنک کاپی ہو گیا' },
+      id: { active: 'Aktif', rankPrefix: 'Peringkat', balanceLbl: 'Saldo Anda', lifetimeLbl: 'Total didapat', timerLbl: 'Sisa waktu', readyMine: 'Siap', miningActive: 'Aktif', mineBtn: 'Mulai (4 Jam)', navMining: 'Mining', navFriends: 'Teman', navLevels: 'Level', navTasks: 'Tugas', claim: 'Klaim', done: 'Selesai', copied: 'Tautan disalin' },
+      vi: { active: 'Hoạt động', rankPrefix: 'Hạng', balanceLbl: 'Số dư', lifetimeLbl: 'Tổng nhận', timerLbl: 'Thời gian còn lại', readyMine: 'Sẵn sàng', miningActive: 'Đang đào', mineBtn: 'Bắt đầu (4h)', navMining: 'Đào', navFriends: 'Bạn bè', navLevels: 'Cấp độ', navTasks: 'Nhiệm vụ', claim: 'Nhận', done: 'Xong', copied: 'Đã sao chép' },
+      th: { active: 'ใช้งานอยู่', rankPrefix: 'อันดับ', balanceLbl: 'ยอดคงเหลือ', lifetimeLbl: 'รายได้รวม', timerLbl: 'เวลาที่เหลือ', readyMine: 'พร้อม', miningActive: 'กำลังขุด', mineBtn: 'เริ่มขุด (4 ชม.)', navMining: 'ขุด', navFriends: 'เพื่อน', navLevels: 'เลเวล', navTasks: 'ภารกิจ', claim: 'รับ', done: 'เสร็จสิ้น', copied: 'คัดลอกแล้ว' },
+      nl: { active: 'Actief', rankPrefix: 'Rang', balanceLbl: 'Saldo', lifetimeLbl: 'Totaal verdiend', timerLbl: 'Resterende tijd', readyMine: 'Klaar', miningActive: 'Actief', mineBtn: 'Start (4u)', navMining: 'Mining', navFriends: 'Vrienden', navLevels: 'Niveaus', navTasks: 'Taken', claim: 'Claimen', done: 'Klaar', copied: 'Link gekopieerd' },
+      pl: { active: 'Aktywny', rankPrefix: 'Ranga', balanceLbl: 'Saldo', lifetimeLbl: 'Łącznie', timerLbl: 'Pozostało', readyMine: 'Gotowe', miningActive: 'Aktywne', mineBtn: 'Start (4h)', navMining: 'Mining', navFriends: 'Znajomi', navLevels: 'Poziomy', navTasks: 'Zadania', claim: 'Odbierz', done: 'Gotowe', copied: 'Skopiowano' },
+      uk: { active: 'Активний', rankPrefix: 'Ранг', balanceLbl: 'Баланс', lifetimeLbl: 'Усього', timerLbl: 'Залишилось', readyMine: 'Готово', miningActive: 'Активно', mineBtn: 'Старт (4г)', navMining: 'Майнінг', navFriends: 'Друзі', navLevels: 'Рівні', navTasks: 'Завдання', claim: 'Отримати', done: 'Готово', copied: 'Скопійовано' },
+      bn: { active: 'সক্রিয়', rankPrefix: 'র‍্যাংক', balanceLbl: 'আপনার ব্যালেন্স', lifetimeLbl: 'মোট আয়', timerLbl: 'বাকি সময়', readyMine: 'প্রস্তুত', miningActive: 'সক্রিয়', mineBtn: 'শুরু (৪ ঘণ্টা)', navMining: 'মাইনিং', navFriends: 'বন্ধু', navLevels: 'লেভেল', navTasks: 'টাস্ক', claim: 'সংগ্রহ', done: 'সম্পন্ন', copied: 'কপি হয়েছে' }
+    };
+
+    function t(key) {
+      return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+    }
+
+    function applyLang() {
+      const base = lang.split('-')[0];
+      const isRtl = RTL_LANGS.has(base);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+      const sel = document.getElementById('langSelect');
+      if (sel && Array.from(sel.options).some(o => o.value === base)) {
+        sel.value = base;
+      }
+      document.querySelectorAll('[data-i]').forEach(el => {
+        const k = el.getAttribute('data-i');
+        el.textContent = t(k);
+      });
+    }
+
+    function setLang(code) {
+      lang = code || 'en';
+      state.lang = lang;
+      save();
+      applyLang();
+      render();
+    }
+
+    function fmt(s) {
+      const h = String(Math.floor(s / 3600)).padStart(2, '0');
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+      const sec = String(s % 60).padStart(2, '0');
+      return `${h}:${m}:${sec}`;
+    }
+
+    function getRank(total) {
+      let idx = 0;
+      RANKS.forEach((r, i) => { if (total >= r.min) idx = i; });
+      return { ...RANKS[idx], index: idx + 1 };
+    }
+
+    function render() {
+      const now = Math.floor(Date.now() / 1000);
+      const rem = Math.max(0, state.endAt - now);
+      const ratio = rem ? (DURATION - rem) / DURATION : 0;
+      const rank = getRank(state.lifetime);
+
+      document.getElementById('balance').textContent = state.balance.toFixed(4);
+      document.getElementById('lifetime').textContent = state.lifetime.toFixed(4);
+      document.getElementById('timer').textContent = rem ? fmt(rem) : '04:00:00';
+      document.getElementById('pct').textContent = `${Math.round(ratio * 100)}%`;
+      document.getElementById('ringProg').style.strokeDashoffset = CIRC * (1 - ratio);
+
+      document.getElementById('rankSubtitle').textContent = `${t('rankPrefix')}: ${rank.name} · ${rank.tier}`;
+      document.getElementById('lvlBadge').textContent = `Level ${rank.index} (${rank.tier})`;
+      document.getElementById('lvlBar').style.width = `${Math.min(100, Math.max(6, (state.lifetime / 10000) * 100))}%`;
+
+      const sessionBadge = document.getElementById('sessionStatus');
+      const mineBtn = document.getElementById('mineBtn');
+      if (rem > 0) {
+        sessionBadge.className = 'badge b-ok';
+        sessionBadge.textContent = t('miningActive');
+        mineBtn.disabled = true;
+        mineBtn.textContent = `${t('mineCountdown')} ${fmt(rem)}`;
+        document.getElementById('miningStateText').textContent = t('stateActive');
+      } else {
+        sessionBadge.className = 'badge b-warn';
+        sessionBadge.textContent = t('readyMine');
+        mineBtn.disabled = false;
+        mineBtn.textContent = t('mineBtn');
+        document.getElementById('miningStateText').textContent = t('stateReady');
+      }
+
+      document.getElementById('streakBadge').textContent = `${state.streak} / 30`;
+
+      const dailyBtn = document.getElementById('dailyBtn');
+      const claimedToday = state.lastDailyDate === getTodayKey();
+      dailyBtn.disabled = claimedToday;
+      dailyBtn.classList.toggle('done', claimedToday);
+      dailyBtn.textContent = claimedToday ? t('claimedToday') : t('claim');
+
+      document.getElementById('refCount').textContent = String((state.referrals || []).length);
+      document.getElementById('refRewards').textContent = Number(state.referralRewards || 0).toFixed(4);
+
+      const joinBtn = document.getElementById('taskJoinBtn');
+      const statusText = document.getElementById('channelStatusText');
+      if (state.tasks.join) {
+        joinBtn.disabled = true;
+        joinBtn.classList.add('done');
+        joinBtn.textContent = t('done');
+        statusText.textContent = t('chDone');
+      } else if (state.tasks.channelOpened) {
+        joinBtn.disabled = false;
+        joinBtn.textContent = t('verifyNow');
+        statusText.textContent = t('chReady');
+      } else {
+        joinBtn.disabled = false;
+        joinBtn.textContent = t('verify');
+        statusText.textContent = t('chWait');
+      }
+
+      const shareBtn = document.getElementById('taskShareBtn');
+      if (state.tasks.share) {
+        shareBtn.classList.add('done');
+        shareBtn.textContent = t('done');
+      }
+
+      const list = document.getElementById('rankList');
+      list.innerHTML = RANKS.map(r => `
+        <div class="rank-item ${r.name === rank.name ? 'current' : ''}">
+          <div><strong>${r.name}</strong> <small style="color:var(--muted)">(${r.tier})</small></div>
+          <span class="badge ${state.lifetime >= r.min ? 'b-ok' : 'b-lock'}">${r.min}</span>
+        </div>
+      `).join('');
+    }
+
+    load();
+    if (tg?.initDataUnsafe?.start_param) {
+      claimReferralOnce(String(tg.initDataUnsafe.start_param).trim(), 10);
+    }
+    render();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>
